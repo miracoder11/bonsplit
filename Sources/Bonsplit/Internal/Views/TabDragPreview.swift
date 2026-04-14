@@ -13,10 +13,7 @@ struct TabDragPreview: View {
                     .foregroundStyle(TabBarColors.activeText(for: appearance))
             }
 
-            Text(tab.title)
-                .font(.system(size: appearance.tabTitleFontSize))
-                .lineLimit(1)
-                .foregroundStyle(TabBarColors.activeText(for: appearance))
+            tabTitleLabel
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -26,5 +23,21 @@ struct TabDragPreview: View {
                 .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
         )
         .opacity(0.9)
+    }
+
+    @ViewBuilder
+    private var tabTitleLabel: some View {
+        if tab.isPreview {
+            Text(tab.title)
+                .font(.system(size: appearance.tabTitleFontSize))
+                .italic()
+                .lineLimit(1)
+                .foregroundStyle(TabBarColors.activeText(for: appearance))
+        } else {
+            Text(tab.title)
+                .font(.system(size: appearance.tabTitleFontSize))
+                .lineLimit(1)
+                .foregroundStyle(TabBarColors.activeText(for: appearance))
+        }
     }
 }

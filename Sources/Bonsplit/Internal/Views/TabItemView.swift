@@ -118,15 +118,7 @@ struct TabItemView: View {
                 }
                 .onChange(of: tab.icon) { _ in updateGlobeFallback() }
 
-                Text(tab.title)
-                    .font(.system(size: appearance.tabTitleFontSize))
-                    .lineLimit(1)
-                    .foregroundStyle(
-                        isSelected
-                            ? TabBarColors.activeText(for: appearance)
-                            : TabBarColors.inactiveText(for: appearance)
-                    )
-                    .saturation(saturation)
+                tabTitleLabel
 
                 if showsZoomIndicator {
                     Button {
@@ -204,6 +196,32 @@ struct TabItemView: View {
             return max(10, TabBarMetrics.iconSize - 2.5)
         }
         return TabBarMetrics.iconSize
+    }
+
+    @ViewBuilder
+    private var tabTitleLabel: some View {
+        if tab.isPreview {
+            Text(tab.title)
+                .font(.system(size: appearance.tabTitleFontSize))
+                .italic()
+                .lineLimit(1)
+                .foregroundStyle(
+                    isSelected
+                        ? TabBarColors.activeText(for: appearance)
+                        : TabBarColors.inactiveText(for: appearance)
+                )
+                .saturation(saturation)
+        } else {
+            Text(tab.title)
+                .font(.system(size: appearance.tabTitleFontSize))
+                .lineLimit(1)
+                .foregroundStyle(
+                    isSelected
+                        ? TabBarColors.activeText(for: appearance)
+                        : TabBarColors.inactiveText(for: appearance)
+                )
+                .saturation(saturation)
+        }
     }
 
     private var shortcutHintLabel: String? {
@@ -326,6 +344,7 @@ struct TabItemView: View {
         if tab.isPinned { parts.append("Pinned") }
         if tab.showsNotificationBadge { parts.append("Unread") }
         if tab.isDirty { parts.append("Modified") }
+        if tab.isPreview { parts.append("Preview") }
         if showsZoomIndicator { parts.append("Zoomed") }
         return parts.joined(separator: ", ")
     }

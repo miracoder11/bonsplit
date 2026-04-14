@@ -80,6 +80,7 @@ public final class BonsplitController {
     ///   - showsNotificationBadge: Whether the tab shows an "unread/activity" badge
     ///   - isLoading: Whether the tab shows an activity/loading indicator (e.g. spinning icon)
     ///   - isPinned: Whether the tab should be treated as pinned
+    ///   - isPreview: Whether the tab represents a temporary preview surface
     ///   - pane: Optional pane to add the tab to (defaults to focused pane)
     /// - Returns: The TabID of the created tab, or nil if creation was vetoed by delegate
     @discardableResult
@@ -93,6 +94,7 @@ public final class BonsplitController {
         showsNotificationBadge: Bool = false,
         isLoading: Bool = false,
         isPinned: Bool = false,
+        isPreview: Bool = false,
         inPane pane: PaneID? = nil
     ) -> TabID? {
         let tabId = TabID()
@@ -106,7 +108,8 @@ public final class BonsplitController {
             isDirty: isDirty,
             showsNotificationBadge: showsNotificationBadge,
             isLoading: isLoading,
-            isPinned: isPinned
+            isPinned: isPinned,
+            isPreview: isPreview
         )
         let targetPane = pane ?? focusedPaneId ?? PaneID(id: internalController.rootNode.allPaneIds.first!.id)
 
@@ -143,7 +146,8 @@ public final class BonsplitController {
             isDirty: isDirty,
             showsNotificationBadge: showsNotificationBadge,
             isLoading: isLoading,
-            isPinned: isPinned
+            isPinned: isPinned,
+            isPreview: isPreview
         )
         internalController.addTab(tabItem, toPane: PaneID(id: targetPane.id), atIndex: insertIndex)
 
@@ -177,6 +181,7 @@ public final class BonsplitController {
     ///   - showsNotificationBadge: New badge state (pass nil to keep current)
     ///   - isLoading: New loading/busy state (pass nil to keep current)
     ///   - isPinned: New pinned state (pass nil to keep current)
+    ///   - isPreview: New preview state (pass nil to keep current)
     public func updateTab(
         _ tabId: TabID,
         title: String? = nil,
@@ -187,7 +192,8 @@ public final class BonsplitController {
         isDirty: Bool? = nil,
         showsNotificationBadge: Bool? = nil,
         isLoading: Bool? = nil,
-        isPinned: Bool? = nil
+        isPinned: Bool? = nil,
+        isPreview: Bool? = nil
     ) {
         guard let (pane, tabIndex) = findTabInternal(tabId) else { return }
 
@@ -217,6 +223,9 @@ public final class BonsplitController {
         }
         if let isPinned = isPinned {
             pane.tabs[tabIndex].isPinned = isPinned
+        }
+        if let isPreview = isPreview {
+            pane.tabs[tabIndex].isPreview = isPreview
         }
     }
 
@@ -380,7 +389,8 @@ public final class BonsplitController {
                 isDirty: tab.isDirty,
                 showsNotificationBadge: tab.showsNotificationBadge,
                 isLoading: tab.isLoading,
-                isPinned: tab.isPinned
+                isPinned: tab.isPinned,
+                isPreview: tab.isPreview
             )
         } else {
             internalTab = nil
@@ -442,7 +452,8 @@ public final class BonsplitController {
             isDirty: tab.isDirty,
             showsNotificationBadge: tab.showsNotificationBadge,
             isLoading: tab.isLoading,
-            isPinned: tab.isPinned
+            isPinned: tab.isPinned,
+            isPreview: tab.isPreview
         )
 
         // Perform split with insertion side.
